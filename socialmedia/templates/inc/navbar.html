@@ -1,8 +1,13 @@
-<nav class="navbar navbar-expand-lg bg-body-tertiary">
+<nav class="navbar navbar-expand-lg bg-body-tertiary mb-4">
     <div class="container-fluid">
         <div class="navbar-nav">
             <a class="nav-link active" href='{% url "home-page:home" %}'>Home</a>
+            {% if request.user.is_authenticated %}
+            <a class="nav-link" href='{% url "account:user-logout" %}'>Logout</a>
+            {% else %}
             <a class="nav-link" href='{% url "account:user-register" %}'>Register</a>
+            <a class="nav-link" href='{% url "account:user-login" %}'>Login</a>
+            {% endif %}
         </div>
     </div>
 </nav>

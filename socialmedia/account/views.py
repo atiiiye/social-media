@@ -1,13 +1,14 @@
 from django.shortcuts import render, redirect
 from django.views import View
-from .forms import UserRegisterForm
+from .forms import UserRegisterForm, UserLoginForm
 from django.contrib.auth.models import User
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 
 
 class UserRegisterView(View):
     template_name = 'account/register.html'
-    form_class=UserRegisterForm
+    form_class = UserRegisterForm
 
     def get(self, request):
         form = self.form_class()
@@ -21,3 +22,32 @@ class UserRegisterView(View):
             messages.success(request, 'your register be successfully', "success")
             return redirect("home-page:home")
         return render(request, self.template_name, {"form": form})
+
+
+class UserLoginView(View):
+    template_name = 'account/login.html'
+    form_class = UserLoginForm
+
+    def get(self, request):
+        form = self.form_class()
+        return render(request, self.template_name, {"form": form})
+
+    def post(self, request):
+        form = self.form_class(request.POST)
+        if form.is_valid():
+            cd = form.cleaned_data
+            user = authenticate(request, username=cd['username'], password=cd['password'])
+            if user is not None:
+                login(request, user)
+                messages.success(request, "You logged in successfully", "success")
+                return redirect('home-page:home')
+            messages.error(request,"username or password is wrong", "danger")
+
+        return render(request,self.template_name,{"form":form})
+
+
+class UserLogoutView(View):
+    def get(self, request):
+        logout(request)
+        messages.info(request,"logged out successfully" , "info")
+        return redirect("home-page:home")
