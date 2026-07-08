@@ -52,13 +52,19 @@ class UserLoginView(View):
                 login(request, user)
                 messages.success(request, "You logged in successfully", "success")
                 return redirect('home-page:home')
-            messages.error(request,"username or password is wrong", "danger")
+            messages.error(request, "username or password is wrong", "danger")
 
-        return render(request,self.template_name,{"form":form})
+        return render(request, self.template_name, {"form": form})
 
 
-class UserLogoutView(LoginRequiredMixin,View):
+class UserLogoutView(LoginRequiredMixin, View):
     def get(self, request):
         logout(request)
-        messages.info(request,"logged out successfully" , "info")
+        messages.info(request, "logged out successfully", "info")
         return redirect("home-page:home")
+
+
+class UserProfileView(LoginRequiredMixin, View):
+    def get(self, request, user_id):
+        user = User.objects.get(pk=user_id)
+        return render(request, 'account/profile.html', {"user": user})
