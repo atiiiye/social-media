@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render, redirect
 from django.views import View
 from .forms import UserRegisterForm, UserLoginForm
@@ -46,7 +47,7 @@ class UserLoginView(View):
         form = self.form_class(request.POST)
         if form.is_valid():
             cd = form.cleaned_data
-            user = authenticate(request, username=cd['username'], password=cd['password'])
+            user = authenticate(request, username=cd['email'], password=cd['password'])
             if user is not None:
                 login(request, user)
                 messages.success(request, "You logged in successfully", "success")
@@ -56,7 +57,7 @@ class UserLoginView(View):
         return render(request,self.template_name,{"form":form})
 
 
-class UserLogoutView(View):
+class UserLogoutView(LoginRequiredMixin,View):
     def get(self, request):
         logout(request)
         messages.info(request,"logged out successfully" , "info")
