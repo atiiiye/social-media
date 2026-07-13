@@ -8,14 +8,14 @@ class UserRegisterForm(forms.Form):
                                widget=forms.TextInput(attrs={"class": "form-control col-md-6 mb-3",
                                                              "placeholder": "Enter your username"
                                                              }))
-    email = forms.EmailField(label="Email", widget=forms.EmailInput(attrs={"class": "form-control col-md-6 mb-3",
+    email = forms.EmailField(label="Email", widget=forms.EmailInput(attrs={"class": "form-control col-md-6 mb-3 mt-1",
                                                                            "placeholder": "Enter your email"
                                                                            }))
     password = forms.CharField(label="Password",
-                               widget=forms.PasswordInput(attrs={"class": "form-control col-md-6 mb-4",
+                               widget=forms.PasswordInput(attrs={"class": "form-control col-md-6 mb-4 mt-1",
                                                                  "placeholder": "Enter your password"}))
     confirmpassword = forms.CharField(label="Confirm password",
-                                      widget=forms.PasswordInput(attrs={"class": "form-control col-md-6 mb-4",
+                                      widget=forms.PasswordInput(attrs={"class": "form-control col-md-6 mb-4 mt-1",
                                                                         "placeholder": "Enter your password again"}))
 
     def clean_username(self):
@@ -42,10 +42,10 @@ class UserRegisterForm(forms.Form):
 
 
 class UserLoginForm(forms.Form):
-    email = forms.EmailField(label="email",
-                               widget=forms.EmailInput(attrs={"class": "form-control col-md-6 mb-3",
+    email = forms.EmailField(label="Email",
+                               widget=forms.EmailInput(attrs={"class": "form-control col-md-6 mb-3 mt-1",
                                                              "placeholder": "Enter your email"
                                                              }))
     password = forms.CharField(label="Password",
-                               widget=forms.PasswordInput(attrs={"class": "form-control col-md-6 mb-4",
+                               widget=forms.PasswordInput(attrs={"class": "form-control col-md-6 mb-4 mt-1",
                                                                  "placeholder": "Enter your password again"}))

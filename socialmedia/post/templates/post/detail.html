@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content%}
+<h1>Post Detail</h1>
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between p-2">
+            <p class="mb-0">{{post.body}}</p>
+            {% if request.user.id == post.author.id %}
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{% url 'post:delete' post.id %}" role="button" class="btn btn-outline-danger">
+                    <i class="fa fa-trash" style="font-size:20px"></i>
+                </a>
+                <a href="{% url 'post:update' post.id %}" role="button" class="btn btn-outline-primary">
+                    <i class="fa fa-edit" style="font-size:20px"></i>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card-footer">
+            <p><a href="{% url 'account:user-profile' post.author.id %}">{{post.author}}</a> / <small
+                    class="text-secondary">{{post.createdAt| date:"D d-M-Y"}}</small></p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
