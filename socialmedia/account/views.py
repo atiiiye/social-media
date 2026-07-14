@@ -5,7 +5,6 @@ from .forms import UserRegisterForm, UserLoginForm
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from post.models import Post
 
 
 class UserRegisterView(View):
@@ -67,6 +66,7 @@ class UserLogoutView(LoginRequiredMixin, View):
 
 class UserProfileView(LoginRequiredMixin, View):
     def get(self, request, user_id):
-        user = get_object_or_404(User,pk=user_id)
-        posts=Post.objects.filter(author=user)
-        return render(request, 'account/profile.html', {"user": user, "posts":posts})
+        user = get_object_or_404(User, pk=user_id)
+        # posts=Post.objects.filter(author=user)
+        posts = user.posts.all()  # with related-name
+        return render(request, 'account/profile.html', {"user": user, "posts": posts})

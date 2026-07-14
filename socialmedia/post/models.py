@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 
 class Post(models.Model):
-    author=models.ForeignKey(User,on_delete=models.CASCADE)
+    author=models.ForeignKey(User,on_delete=models.CASCADE,related_name="posts")
     body=models.TextField()
     slug=models.SlugField(max_length=30)
     createdAt=models.DateTimeField(auto_now_add=True)
