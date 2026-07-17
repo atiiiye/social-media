@@ -26,19 +26,29 @@
 </div>
 
 {% if request.user.is_authenticated %}
-    <form action="" method="post" novalidate>
-        {% csrf_token %}
-        {{ form}}
-        <button class="btn btn-primary col-md-2 py-2 mt-2 mb-4" type="submit">Send</button>
-    </form>
+<form action="" method="post" novalidate>
+    {% csrf_token %}
+    {{ form}}
+    <button class="btn btn-primary col-md-2 py-2 mt-2 mb-4" type="submit">Send</button>
+</form>
 {% endif %}
 {% if comments %}
-    <small class="text-secondary pb-4">{{comments.count}} comments</small>
+<small class="text-secondary pb-4">{{comments.count}} comments</small>
 {% endif %}
 {% for comment in comments %}
-<div class="card bg-light text-dark border-0">
+<div class="card bg-light text-dark border-0 p-1">
     <p class="card-header border-0 text-secondary">{{comment.user}} | {{comment.createdAt| timesince}} ago</p>
     <p class="card-body">{{comment.body}}</p>
+
+
+    {% with replies=comment.rcomments.all %}
+    {% for reply in replies %}
+    <div class="border border-secondary rounded">
+        <p class="card-header border-0 text-secondary">{{reply.user.username}} | {{reply.createdAt| timesince}} ago</p>
+        <p class="ps-4 card-body">{{reply.body}}</p>
+    </div>
+    {% endfor %}
+    {% endwith %}
 </div>
 {% empty %}
 <h4 class="bg-light p-4 text-secondary">There is no comment yet..!</h4>
