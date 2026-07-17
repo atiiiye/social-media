@@ -1,16 +1,26 @@
 {% extends 'base.html'%}
 
 {% block content %}
-<h3 class="text-center text-info">Profile {{user.username}} ;)</h3>
-<h1>My post list:</h1>
-{% if request.user.id == user.id%}
-    <a href="{% url 'post:create' %}" class="btn btn-primary mt-2 mb-4">Create new post</a>
-{% endif %}
-{% for post in posts %}
-<div class="card mb-3">
-    <a href="{{post.get_absolute_url}}" class="card-body text-primary">
-        {{post.body| truncatewords:8}}
-    </a>
-</div>
-{% endfor%}
+    <h3 class="text-center text-info">Profile {{user.username}} ;)</h3>
+    <h1>My post list:</h1>
+
+    {% if request.user.id == user.id %}
+        <a href="{% url 'post:create' %}" class="btn btn-primary mt-2 mb-4">Create new post</a>
+    {% endif %}
+
+    {% if request.user.id != user.id and not is_following %}
+        <a href="{% url 'account:user_follow' user.id %}" class="btn btn-success mb-2">Follow</a>
+    {% elif request.user.id != user.id and is_following %}
+            <a href="{% url 'account:user_unfollow' user.id%}" class="btn btn-secondary mb-2 ">Unfollow</a>
+    {% endif %}
+
+    {% for post in posts %}
+        <div class="card mb-3">
+            <a href="{{post.get_absolute_url}}" class="card-body text-primary">
+                {{post.body| truncatewords:8}}
+            </a>
+        </div>
+    {% empty %}
+        <h3 class="text-secondary">Create your first post</h3>
+    {% endfor%}
 {% endblock %}

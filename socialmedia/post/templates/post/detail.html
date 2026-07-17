@@ -2,9 +2,9 @@
 
 {% block content%}
 <h1>Post Detail</h1>
-<div class="card mb-3">
-    <div class="card-body">
-        <div class="d-flex justify-content-between p-2">
+<div class="card mb-5">
+    <div class="card-body p-0">
+        <div class="d-flex justify-content-between p-4">
             <p class="mb-0">{{post.body}}</p>
             {% if request.user.id == post.author.id %}
             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
@@ -18,11 +18,30 @@
             {% endif %}
         </div>
 
-        <div class="card-footer">
-            <p><a href="{% url 'account:user-profile' post.author.id %}">{{post.author}}</a> / <small
+        <div class="card-footer p-4">
+            <p><a href="{% url 'account:user_profile' post.author.id %}">{{post.author}}</a> / <small
                     class="text-secondary">{{post.createdAt| date:"D d-M-Y"}}</small></p>
         </div>
     </div>
 </div>
+
+{% if request.user.is_authenticated %}
+    <form action="" method="post" novalidate>
+        {% csrf_token %}
+        {{ form}}
+        <button class="btn btn-primary col-md-2 py-2 mt-2 mb-4" type="submit">Send</button>
+    </form>
+{% endif %}
+{% if comments %}
+    <small class="text-secondary pb-4">{{comments.count}} comments</small>
+{% endif %}
+{% for comment in comments %}
+<div class="card bg-light text-dark border-0">
+    <p class="card-header border-0 text-secondary">{{comment.user}} | {{comment.createdAt| timesince}} ago</p>
+    <p class="card-body">{{comment.body}}</p>
+</div>
+{% empty %}
+<h4 class="bg-light p-4 text-secondary">There is no comment yet..!</h4>
+{% endfor %}
 
 {% endblock %}

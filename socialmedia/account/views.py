@@ -5,6 +5,7 @@ from .forms import UserRegisterForm, UserLoginForm
 from django.contrib.auth.models import User
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from .models import Relation
 
 
 class UserRegisterView(View):
@@ -81,4 +82,33 @@ class UserProfileView(LoginRequiredMixin, View):
         user = get_object_or_404(User, pk=user_id)
         # posts=Post.objects.filter(author=user)
         posts = user.posts.all()  # with related-name
-        return render(request, 'account/profile.html', {"user": user, "posts": posts})
+        is_following= False
+        relation = Relation.objects.filter(from_user=request.user, to_user=user)
+        if relation.exists():
+            is_following= True
+        return render(request, 'account/profile.html', {"user": user, "posts": posts, "is_following":is_following})
+
+
+class UserFollowView(LoginRequiredMixin, View):
+    def get(self, request, user_id):
+        user= User.objects.get(id= user_id)
+        relation= Relation.objects.filter(from_user=request.user, to_user= user).exists()
+        if relation:
+            messages.warning(request, f'You already following {user.username}',"warning")
+        else:
+            Relation.objects.create(from_user=request.user, to_user=user)
+            messages.success(request,f"You followed {user.username}", "success")
+        return redirect("account:user_profile", user_id)
+
+class UserUnfollowView(LoginRequiredMixin, View):
+    def get(self, request, user_id):
+        user= User.objects.get(id= user_id)
+        relation = Relation.objects.filter(from_user=request.user, to_user=user)
+        if relation.exists():
+            relation.delete()
+            messages.success(request,f"You unfollowed {user.username}", "success")
+        else:
+            messages.warning(request, f'You are not following {user.username}',"warning")
+
+
+        return redirect("account:user_profile", user_id)
