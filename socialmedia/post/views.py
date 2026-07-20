@@ -137,12 +137,8 @@ class PostVoteView(LoginRequiredMixin, View):
     def get(self, request, post_id):
         post = get_object_or_404(Post, id=post_id)
         like = Vote.objects.filter(post=post, user=request.user)
-        is_liked = False
         if like.exists():
             like.delete()
-            is_liked = True
         else:
             Vote.objects.create(post=post, user=request.user)
-            is_liked = False
-
         return redirect('post:detail', post.id, post.slug)
