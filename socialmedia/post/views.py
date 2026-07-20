@@ -5,19 +5,25 @@ from django.utils.decorators import method_decorator
 from django.utils.text import slugify
 from django.views import View
 
-from .models import Post
+from .models import Post, Comment, Vote
 from django.contrib import messages
-from .forms import PostCreateUdateForm, CommentCreateForm
+from .forms import PostCreateUdateForm, CommentCreateForm, CommentReplyForm, PostSearchForm
 
 
 class PostsView(View):
+    form_class = PostSearchForm
+
     def get(self, request):
         posts = Post.objects.all()
-        return render(request, 'post/posts.html', {"posts": posts})
+        form=self.form_class
+        if request.GET.get("search"):
+            posts= posts.filter(body__icontains=request.GET['search'])
+        return render(request, 'post/posts.html', {"posts": posts, "form":form})
 
 
 class PostDetailView(View):
     form_class = CommentCreateForm
+    form_class_reply = CommentReplyForm
 
     def setup(self, request, *args, **kwargs):
         self.post_instance = get_object_or_404(Post, id=kwargs['post_id'], slug=kwargs['post_slug'])
@@ -26,10 +32,15 @@ class PostDetailView(View):
     def get(self, request, *args, **kwargs):
         post = self.post_instance
         comments = post.pcomments.filter(is_reply=False)
+        is_liked = Vote.objects.filter(post=post, user=request.user).exists()
+
         return render(request, 'post/detail.html', {
             "post": post,
             "comments": comments,
-            "form": self.form_class})
+            "form": self.form_class,
+            "reply_form": self.form_class_reply,
+            "is_liked": is_liked
+        })
 
     @method_decorator(login_required)
     def post(self, request, *args, **kwargs):
@@ -101,3 +112,37 @@ class PostCreateView(LoginRequiredMixin, View):
             new_post.save()
             messages.success(request, 'post create successfully', 'success')
             return redirect("post:detail", new_post.id, new_post.slug)
+
+
+class PostAddReplyView(LoginRequiredMixin, View):
+    form_class = CommentReplyForm
+
+    def post(self, request, *args, **kwargs):
+        post = get_object_or_404(Post, id=kwargs['post_id'])
+        comment = get_object_or_404(Comment, id=kwargs['comment_id'])
+        form = self.form_class(request.POST)
+
+        if form.is_valid():
+            reply = form.save(commit=False)
+            reply.user = request.user
+            reply.post = post
+            reply.reply = comment
+            reply.is_reply = True
+            reply.save()
+            messages.success(request, "reply comment submitted", "success")
+            return redirect("post:detail", post.id, post.slug)
+
+
+class PostVoteView(LoginRequiredMixin, View):
+    def get(self, request, post_id):
+        post = get_object_or_404(Post, id=post_id)
+        like = Vote.objects.filter(post=post, user=request.user)
+        is_liked = False
+        if like.exists():
+            like.delete()
+            is_liked = True
+        else:
+            Vote.objects.create(post=post, user=request.user)
+            is_liked = False
+
+        return redirect('post:detail', post.id, post.slug)
