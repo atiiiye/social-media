@@ -18,7 +18,7 @@ class UserRegisterView(View):
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect("home-page:home")
+            return redirect("home_page:home")
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request):
@@ -31,9 +31,7 @@ class UserRegisterView(View):
             cd = form.cleaned_data
             User.objects.create_user(username=cd['username'], email=cd['email'], password=cd['password'])
             messages.success(request, 'your register be successfully', "success")
-            if self.next:
-                return redirect(self.next)
-            return redirect("home-page:home")
+            return redirect("home_page:user_login")
         return render(request, self.template_name, {"form": form})
 
 
@@ -47,7 +45,7 @@ class UserLoginView(View):
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
-            return redirect("home-page:home")
+            return redirect("home_page:home")
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request):
@@ -64,7 +62,7 @@ class UserLoginView(View):
                 messages.success(request, "You logged in successfully", "success")
                 if self.next:
                     return redirect(self.next)
-                return redirect('home-page:home')
+                return redirect('home_page:home')
             messages.error(request, "username or password is wrong", "danger")
 
         return render(request, self.template_name, {"form": form})
@@ -74,7 +72,7 @@ class UserLogoutView(LoginRequiredMixin, View):
     def get(self, request):
         logout(request)
         messages.info(request, "logged out successfully", "info")
-        return redirect("home-page:home")
+        return redirect("home_page:home")
 
 
 class UserProfileView(LoginRequiredMixin, View):

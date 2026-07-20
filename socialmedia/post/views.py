@@ -20,6 +20,16 @@ class PostsView(View):
             posts= posts.filter(body__icontains=request.GET['search'])
         return render(request, 'post/posts.html', {"posts": posts, "form":form})
 
+    def options(self, request, *args, **kwargs):
+        response= super().options(request, *args,**kwargs)
+        response.headers['host']='localhost'
+        response.headers['user']=request.user
+        return response
+
+    def http_method_not_allowed(self, request, *args, **kwargs):
+        super().http_method_not_allowed(request, *args, **kwargs)
+        return render(request, 'method_not_allowed.html')
+
 
 class PostDetailView(View):
     form_class = CommentCreateForm
@@ -63,7 +73,7 @@ class PostDeleteView(View):
             messages.success(request, 'post delete successfully', 'success')
         else:
             messages.error(request, "you can\'t delete this post", "danger")
-        return redirect("home-page:home")
+        return redirect("home_page:home")
 
 
 class PostUpdateView(LoginRequiredMixin, View):
@@ -77,7 +87,7 @@ class PostUpdateView(LoginRequiredMixin, View):
         post = self.post_instance
         if not request.user.id == post.author.id:
             messages.error(request, "you can\'t update this post", 'danger')
-            return redirect("home-page:home")
+            return redirect("home_page:home")
         return super().dispatch(request, *args, **kwargs)
 
     def get(self, request, *args, **kwargs):
@@ -134,6 +144,7 @@ class PostAddReplyView(LoginRequiredMixin, View):
 
 
 class PostVoteView(LoginRequiredMixin, View):
+
     def get(self, request, post_id):
         post = get_object_or_404(Post, id=post_id)
         like = Vote.objects.filter(post=post, user=request.user)
