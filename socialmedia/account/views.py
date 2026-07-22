@@ -31,7 +31,7 @@ class UserRegisterView(View):
             cd = form.cleaned_data
             User.objects.create_user(username=cd['username'], email=cd['email'], password=cd['password'])
             messages.success(request, 'your register be successfully', "success")
-            return redirect("home_page:user_login")
+            return redirect("account:user_login")
         return render(request, self.template_name, {"form": form})
 
 

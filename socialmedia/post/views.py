@@ -1,29 +1,46 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.utils.text import slugify
 from django.views import View
+from django.views.generic import ListView, FormView, DeleteView
 
 from .models import Post, Comment, Vote
 from django.contrib import messages
 from .forms import PostCreateUdateForm, CommentCreateForm, CommentReplyForm, PostSearchForm
 
 
-class PostsView(View):
+class PostsView(ListView):
     form_class = PostSearchForm
+    template_name = 'post/posts.html'
+    model = Post
+    context_object_name = "posts"
+    allow_empty = True
 
-    def get(self, request):
+    def get_queryset(self, *, object_list=None, **kwargs):
         posts = Post.objects.all()
-        form=self.form_class
-        if request.GET.get("search"):
-            posts= posts.filter(body__icontains=request.GET['search'])
-        return render(request, 'post/posts.html', {"posts": posts, "form":form})
+        if self.request.GET.get("search"):
+            posts = posts.filter(body__icontains=self.request.GET['search'])
+        return posts
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['form'] = self.form_class
+        return context
+
+    # def get(self, request):
+    #     posts = Post.objects.all()
+    #     form=self.form_class
+    #     if request.GET.get("search"):
+    #         posts= posts.filter(body__icontains=request.GET['search'])
+    #     return render(request, 'post/posts.html', {"posts": posts, "form":form})
 
     def options(self, request, *args, **kwargs):
-        response= super().options(request, *args,**kwargs)
-        response.headers['host']='localhost'
-        response.headers['user']=request.user
+        response = super().options(request, *args, **kwargs)
+        response.headers['host'] = 'localhost'
+        response.headers['user'] = request.user
         return response
 
     def http_method_not_allowed(self, request, *args, **kwargs):
@@ -65,15 +82,26 @@ class PostDetailView(View):
             return redirect("post:detail", post.id, post.slug)
 
 
-class PostDeleteView(View):
-    def get(self, request, *args, **kwargs):
-        post = get_object_or_404(Post, id=kwargs['post_id'])
-        if request.user.id == post.author.id:
-            post.delete()
-            messages.success(request, 'post delete successfully', 'success')
-        else:
-            messages.error(request, "you can\'t delete this post", "danger")
-        return redirect("home_page:home")
+class PostDeleteView(DeleteView):
+    model = Post  # <model>_confirm_delete.html
+    success_url = reverse_lazy('home_page:home')
+    template_name = "post/delete.html"
+
+    def form_valid(self, form):
+        if self.object.author.id != self.request.user.id:
+            messages.error(self.request, "you can\'t delete this post", "danger")
+            return redirect("home_page:home")
+        return super().form_valid(form)
+
+    # write with View class
+    # def get(self, request, *args, **kwargs):
+    #     post = get_object_or_404(Post, id=kwargs['post_id'])
+    #     if request.user.id == post.author.id:
+    #         post.delete()
+    #         messages.success(request, 'post delete successfully', 'success')
+    #     else:
+    #         messages.error(request, "you can\'t delete this post", "danger")
+    #     return redirect("home_page:home")
 
 
 class PostUpdateView(LoginRequiredMixin, View):
@@ -106,22 +134,38 @@ class PostUpdateView(LoginRequiredMixin, View):
             return redirect('post:detail', new_post.id, new_post.slug)
 
 
-class PostCreateView(LoginRequiredMixin, View):
+class PostCreateView(LoginRequiredMixin, FormView):
     form_class = PostCreateUdateForm
 
-    def get(self, request):
-        form = self.form_class()
-        return render(request, "post/create.html", {"form": form})
+    # when write with FormView
+    template_name = "post/create.html"
+    success_url = reverse_lazy('post:posts')
 
-    def post(self, request):
-        form = self.form_class(request.POST)
-        if form.is_valid():
-            new_post = form.save(commit=False)
-            new_post.slug = slugify(form.cleaned_data['body'])
-            new_post.author = request.user
-            new_post.save()
-            messages.success(request, 'post create successfully', 'success')
-            return redirect("post:detail", new_post.id, new_post.slug)
+    def form_valid(self, form):
+        self._create_post(form)
+        return super().form_valid(form)
+
+    def _create_post(self, form):
+        new_post = form.save(commit=False)
+        new_post.slug = slugify(form.cleaned_data['body'])
+        new_post.author = self.request.user
+        new_post.save()
+        messages.success(self.request, 'post create successfully', 'success')
+
+    # when write with View
+    # def get(self, request):
+    #     form = self.form_class()
+    #     return render(request, "post/create.html", {"form": form})
+    #
+    # def post(self, request):
+    #     form = self.form_class(request.POST)
+    #     if form.is_valid():
+    #         new_post = form.save(commit=False)
+    #         new_post.slug = slugify(form.cleaned_data['body'])
+    #         new_post.author = request.user
+    #         new_post.save()
+    #         messages.success(request, 'post create successfully', 'success')
+    #         return redirect("post:detail", new_post.id, new_post.slug)
 
 
 class PostAddReplyView(LoginRequiredMixin, View):

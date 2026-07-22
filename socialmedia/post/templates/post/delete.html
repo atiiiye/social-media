@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<form action="" method="post" novalidate class="d-flex flex-column align-items-center py-5 card">
+    {% csrf_token %}
+    <p>Are you sure to delete this post?</p>
+    <button class="btn btn-danger py-2 mt-2" type="submit">Confirm</button>
+</form>
+{% endblock%}
